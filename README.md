@@ -1,0 +1,40 @@
+# mini GPT (CS336 style)
+
+From-scratch mini GPT, every layer handwritten. 不调高层库，逐层手写。
+
+## 设计选型
+- 模型：标准 GPT Decoder（因果多头自注意力 + GELU MLP + Pre-LN + 残差）
+- 分词：手写 BPE（Byte-Pair Encoding，词表由训练出的 merges 决定）
+- 位置编码：RoPE（旋转位置编码，不用可学习位置嵌入）
+- 输出层：共享头 weight tying（lm_head 复用 token embedding 权重）
+- 优化器：AdamW + cosine decay + warmup
+- 正则：weight decay + dropout
+- 评估：PPL（困惑度）；生成：自回归 argmax 贪心（可扩展 top-k）
+
+## 环境
+- WSL2 Ubuntu + conda cs336（Python 3.10）
+- PyTorch 2.5.1+cu121，GPU RTX 4050 (6GB)
+- 依赖见 requirements.txt
+
+## 项目结构
+```
+my_gpt/
+├── config.py          # 超参（ModelConfig / TrainConfig dataclass）
+├── tokenizer.py       # 手写 BPE 分词器
+├── data.py            # 语料加载 + 编码 + get_batch
+├── model.py           # Transformer decoder（RoPE + 共享头）
+├── train.py           # 训练循环（AdamW + cosine warmup + 验证）
+├── eval.py            # 验证集 PPL + 抽样生成
+├── generate.py        # 自回归采样生成
+├── utils.py           # seed / checkpoint / 日志
+├── data/
+│   ├── raw/           # 原始语料
+│   └── processed/     # train.bin / val.bin
+├── runs/<exp>/        # 实验 checkpoint + 日志
+├── notebooks/         # 按阶段：01_tokenizer_demo / 02_forward_debug ...
+├── README.md
+└── requirements.txt
+```
+
+## 路线
+0 环境/骨架 → 1 数据 + 手写 BPE → 2 模型 → 3 训练 + 优化 → 4 评估/生成

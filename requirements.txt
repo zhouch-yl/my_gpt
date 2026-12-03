@@ -1,0 +1,9 @@
+torch==2.5.1
+numpy
+tqdm
+regex
+jupyter
+ipykernel
+matplotlib
+pytest
+requests
