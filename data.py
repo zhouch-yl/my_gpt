@@ -12,7 +12,7 @@ class DataLoader:
         self.train_data = None
         self.val_data = None
 
-    def prepare(self, raw_dir, tokenizer, train_chars=50000, val_chars=5000):
+    def prepare(self, raw_dir, tokenizer, train_chars=500000, val_chars=5000):
         """读语料 -> encode -> 存成 numpy 二进制。"""
         os.makedirs(self.data_dir, exist_ok=True)
         for split, fname, nchars in [

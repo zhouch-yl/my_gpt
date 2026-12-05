@@ -1,10 +1,3 @@
-"""手写 Byte-Pair Encoding 分词器。
-
-流程：字节级基础词表(256) -> 反复合并高频字节对 -> 得到 merges 表。
-vocab_size = 256 + 合并次数，训练完成后回填到 config.ModelConfig.vocab_size。
-"""
-
-
 """手写 Byte-Pair Encoding 分词器。"""
 
 import json
@@ -24,12 +17,11 @@ class BPETokenizer:
         self.merges = {}
         num_merges = target_vocab - 256
         for step in range(num_merges):
-            # 统计相邻对频率
             counts = {}
             for pair in zip(ids, ids[1:]):
                 counts[pair] = counts.get(pair, 0) + 1
             if not counts:
-                break                    # 没相邻对了就提前停
+                break
             top_pair = max(counts, key=counts.get)
             new_id = 256 + step
             self.merges[top_pair] = new_id
@@ -52,20 +44,30 @@ class BPETokenizer:
 
     # ---------- 编码 / 解码 ----------
     def encode(self, text):
+        """编码：每轮合并「所有」当前最小 rank 的相邻对（线性时间，快）。"""
         ids = list(text.encode("utf-8"))
         while len(ids) >= 2:
             best_rank = float("inf")
-            best_i = -1
             for i in range(len(ids) - 1):
                 pair = (ids[i], ids[i + 1])
                 if pair in self.merges:
-                    if self._rank[pair] < best_rank:
-                        best_rank = self._rank[pair]
-                        best_i = i
-            if best_i == -1:
-                break                    # 没有任何可合并的对了
-            pair = (ids[best_i], ids[best_i + 1])
-            ids[best_i:best_i + 2] = [self.merges[pair]]
+                    r = self._rank[pair]
+                    if r < best_rank:
+                        best_rank = r
+            if best_rank == float("inf"):
+                break
+            new_ids = []
+            i = 0
+            while i < len(ids):
+                if i < len(ids) - 1:
+                    pair = (ids[i], ids[i + 1])
+                    if pair in self.merges and self._rank[pair] == best_rank:
+                        new_ids.append(self.merges[pair])
+                        i += 2
+                        continue
+                new_ids.append(ids[i])
+                i += 1
+            ids = new_ids
         return ids
 
     def decode(self, ids):
@@ -89,4 +91,3 @@ class BPETokenizer:
             self.merges[(a, b)] = c
         self.vocab_size = len(self.vocab)
         self._rank = {p: i for i, p in enumerate(self.merges.keys())}
-
