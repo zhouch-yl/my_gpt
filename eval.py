@@ -2,7 +2,6 @@
 
 import math
 import torch
-from config import ModelConfig
 from model import GPT
 from data import DataLoader
 from tokenizer import BPETokenizer
@@ -28,13 +27,13 @@ if __name__ == "__main__":
     device = "cuda" if torch.cuda.is_available() else "cpu"
     tk = BPETokenizer()
     tk.load("tokenizer.json")
-    mcfg = ModelConfig(vocab_size=1000, n_embd=64, n_head=4, n_layer=4, block_size=64)
 
+    ckpt = torch.load("runs/exp5/ckpt.pt", map_location=device, weights_only=False)
+    mcfg = ckpt["cfg"]   # 从 checkpoint 读配置
     dl = DataLoader("data/processed", block_size=mcfg.block_size, batch_size=16)
     dl.load()
 
     model = GPT(mcfg).to(device)
-    ckpt = torch.load("runs/exp/ckpt.pt", map_location=device, weights_only=False)
     state = {k.replace("_orig_mod.", ""): v for k, v in ckpt["model"].items()}
     model.load_state_dict(state)
 
