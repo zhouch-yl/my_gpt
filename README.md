@@ -38,3 +38,11 @@ my_gpt/
 
 ## 路线
 0 环境/骨架 → 1 数据 + 手写 BPE → 2 模型 → 3 训练 + 优化 → 4 评估/生成
+
+## 关键配置（可复现）
+- seed = 42（固定随机种子，保证可复现）
+- vocab_size = 1000（手写 BPE 词表）
+- 模型：n_embd=64, n_head=4, n_layer=4, block_size=64, dropout=0.1
+- 训练：max_iters=2000, lr=3e-4, warmup=100, cosine decay
+- 正则（防过拟合三件套）：AdamW weight_decay=0.1 + dropout=0.1 + 早停(patience=3) + 梯度裁剪1.0
+- checkpoint: runs/exp/ckpt.pt（最优 runs/exp/best.pt）

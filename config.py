@@ -16,7 +16,7 @@ class ModelConfig:
     n_embd: int = 128           # 词向量维度（head_dim = n_embd // n_head）
     block_size: int = 256       # 上下文窗口长度（最多看到多少个 token）
     vocab_size: int = 1000         # 词表大小（手写 BPE 训练后回填）
-    dropout: float = 0.0        # 注意力 + 残差 dropout
+    dropout: float = 0.1        # 注意力 + 残差 dropout
 
     # 位置编码：RoPE（旋转位置编码，不用可学习位置嵌入）
     use_rope: bool = True

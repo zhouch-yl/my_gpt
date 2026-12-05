@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 data/raw/
 data/processed/
+
+# 实验产物（checkpoint/日志/曲线，可重新生成，不进 git）
+runs/

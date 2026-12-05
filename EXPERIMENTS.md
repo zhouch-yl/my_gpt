@@ -1,0 +1,18 @@
+# 实验记录
+
+> 每次调参前先 git commit 存档；实验后把超参和结果记在这里，并生成 loss/PPL 曲线。
+
+## 实验1：基线（无 dropout）
+- 超参：n_embd=64, n_head=4, n_layer=4, block=64, bs=16, lr=3e-4, warmup=100, wd=0.1, dropout=0.0, iters=2000
+- train loss: 6.9276 -> 3.9996
+- val loss: 5.964 / 5.832 / 5.869，PPL 389 / 341 / 354
+- 结论：val 先降后升，过拟合明显
+
+## 实验2：加 dropout=0.1
+- 超参：同实验1 + dropout=0.1
+- train loss: 6.9249 -> 4.6813
+- val loss: 6.020 / 5.811 / 5.789，PPL 412 / 334 / 327
+- 结论：val 持续下降，过拟合缓解（dropout 有效）
+
+## 实验3：（待做）
+- 计划：加大数据（train_chars 50000 -> 500000），重新 prepare
