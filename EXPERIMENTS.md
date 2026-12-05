@@ -22,3 +22,9 @@
 - train loss: 6.9223 -> 5.3427
 - val loss: 5.981 / 5.606 / 5.485，PPL 396 / 272 / 241
 - 结论：过拟合大幅缓解（train-val 差距从 1.11 降到 0.14），val 持续下降，PPL 降到 241。数据是最有效的改进。
+
+## 实验4：加大模型（n_embd 64->128, n_layer 4->6）
+- 超参：n_embd=128, n_head=4, n_layer=6, block=64，数据18.6万token，dropout=0.1，iters=2000
+- train loss: 6.9348 -> 4.8088
+- val loss: 5.591 / 5.261 / 5.090，PPL 268 / 193 / 162
+- 结论：模型容量加大后 train 和 val 全面下降，PPL 从 241 降到 162。train-val 差距 0.28，仍健康，还有余量。
