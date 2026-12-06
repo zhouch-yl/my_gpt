@@ -78,3 +78,9 @@
 - 超参：同实验5 + train_chars=2000000
 - train loss: 6.9 -> 4.15；val loss: 5.55 -> 4.40，PPL 256 -> 81
 - 结论：数据×4，PPL 从 91 降到 81，过拟合进一步缓解（train-val 差距 0.25）。数据继续加大仍有效。
+
+## 实验7：Optuna 贝叶斯调参 + 完整训练
+- 超参（Optuna 搜索 30 trials 得到）：n_embd=256, n_head=8, n_layer=5, lr=7.5e-4, bs=16, wd=0.2, dropout=0.01, warmup=300
+- 数据 77万 token，iters=5000
+- train loss: 6.9 -> 2.47；val loss: 4.71 -> 3.67，PPL 111 -> 39.27
+- 结论：Optuna 找到「更大模型 + 高 lr + 强 wd」组合，PPL 从 81 降到 39，几乎减半。自动调参完胜手动。

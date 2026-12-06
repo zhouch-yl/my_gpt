@@ -28,7 +28,7 @@ if __name__ == "__main__":
     tk = BPETokenizer()
     tk.load("tokenizer.json")
 
-    ckpt = torch.load("runs/exp5/ckpt.pt", map_location=device, weights_only=False)
+    ckpt = torch.load("runs/exp7/ckpt.pt", map_location=device, weights_only=False)
     mcfg = ckpt["cfg"]   # 从 checkpoint 读配置
     dl = DataLoader("data/processed", block_size=mcfg.block_size, batch_size=16)
     dl.load()
