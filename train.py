@@ -72,7 +72,7 @@ def train():
     tcfg = TrainConfig(batch_size=16, max_iters=5000, learning_rate=3e-4,
                        weight_decay=0.1, warmup_iters=100, min_lr=3e-5,
                        grad_clip=1.0, eval_interval=500, eval_iters=50,
-                       out_dir="runs/exp5")
+                       out_dir="runs/exp6")
 
     set_seed(tcfg.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
