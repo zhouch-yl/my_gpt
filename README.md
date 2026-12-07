@@ -31,6 +31,7 @@ my_gpt/
 │   ├── raw/           # 原始语料
 │   └── processed/     # train.bin / val.bin
 ├── runs/<exp>/        # 实验 checkpoint + 日志
+├── samples/           # 生成样本留存（证据）
 ├── notebooks/         # 按阶段：01_tokenizer_demo / 02_forward_debug ...
 ├── README.md
 └── requirements.txt
@@ -39,10 +40,13 @@ my_gpt/
 ## 路线
 0 环境/骨架 → 1 数据 + 手写 BPE → 2 模型 → 3 训练 + 优化 → 4 评估/生成
 
-## 关键配置（可复现）
+## 关键配置（可复现，当前最佳 = 实验7/9）
 - seed = 42（固定随机种子，保证可复现）
 - vocab_size = 1000（手写 BPE 词表）
-- 模型：n_embd=64, n_head=4, n_layer=4, block_size=64, dropout=0.1
-- 训练：max_iters=2000, lr=3e-4, warmup=100, cosine decay
-- 正则（防过拟合三件套）：AdamW weight_decay=0.1 + dropout=0.1 + 早停(patience=3) + 梯度裁剪1.0
-- checkpoint: runs/exp/ckpt.pt（最优 runs/exp/best.pt）
+- 数据：wikitext-2 train 前 200 万字符（约 77 万 token），" @-@ " 清理为 "-"
+- 模型：n_embd=256, n_head=8, n_layer=5, block_size=64, dropout=0.01
+- 训练：batch_size=16, max_iters=5000, lr=7.5e-4, min_lr=7.5e-5, warmup=300, cosine decay
+- 正则：AdamW weight_decay=0.2 + dropout=0.01 + 早停(patience=3) + 梯度裁剪1.0
+- 优化：bf16 混合精度 + torch.compile
+- checkpoint: runs/exp9/best.pt（最优）/ ckpt.pt
+- 生成样本: samples/exp9.txt（贪心 + top-p，可核对）
