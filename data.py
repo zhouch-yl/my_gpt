@@ -21,6 +21,7 @@ class DataLoader:
         ]:
             with open(os.path.join(raw_dir, fname), "r", encoding="utf-8") as f:
                 text = f.read(nchars)
+            text = text.replace(" @-@ ", "-")   # 清理 wikitext 连字符标记
             ids = tokenizer.encode(text)
             arr = np.array(ids, dtype=np.uint16)   # vocab 1000 < 65536，2 字节够存
             out = os.path.join(self.data_dir, split + ".bin")

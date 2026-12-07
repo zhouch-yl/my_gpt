@@ -43,7 +43,7 @@ if __name__ == "__main__":
     tk = BPETokenizer()
     tk.load("tokenizer.json")
 
-    ckpt = torch.load("runs/exp7/ckpt.pt", map_location=device, weights_only=False)
+    ckpt = torch.load("runs/exp9/ckpt.pt", map_location=device, weights_only=False)
     model = GPT(ckpt["cfg"]).to(device)
     state = {k.replace("_orig_mod.", ""): v for k, v in ckpt["model"].items()}
     model.load_state_dict(state)
