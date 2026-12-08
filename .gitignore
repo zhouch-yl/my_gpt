@@ -1,8 +1,6 @@
+# Python 缓存 / 临时文件（仍忽略，这些是垃圾不是产物）
 __pycache__/
 .ipynb_checkpoints/
 *.pyc
-data/raw/
-data/processed/
 
-# 实验产物（checkpoint/日志/曲线，可重新生成，不进 git）
-runs/
+# 说明：data/ 与 runs/ 已按用户要求上传到仓库（语料 + 训练 checkpoint）
