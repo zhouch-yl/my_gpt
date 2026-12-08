@@ -1,6 +1,13 @@
 # mini GPT (CS336 style)
 
-From-scratch mini GPT, every layer handwritten. 不调高层库，逐层手写。
+从零手写一个迷你 GPT 语言模型，逐层实现，不调高层库。CS336 课程风格教学项目。
+
+> 仓库：https://github.com/zhouch-yl/my_gpt · 最佳模型 PPL **39.27** · MIT License
+
+## 项目亮点
+- 完整走通一条语言模型链路：**手写 BPE → 手写 Transformer → 训练 → 调参（手动 + Optuna 贝叶斯）→ 生成**
+- 验证集 PPL 从 354 一路降到 **39.27**（降低 88%）
+- 生成质量从「死循环乱码」提升到「通顺英文句子」
 
 ## 设计选型
 - 模型：标准 GPT Decoder（因果多头自注意力 + GELU MLP + Pre-LN + 残差）
@@ -8,13 +15,49 @@ From-scratch mini GPT, every layer handwritten. 不调高层库，逐层手写�
 - 位置编码：RoPE（旋转位置编码，不用可学习位置嵌入）
 - 输出层：共享头 weight tying（lm_head 复用 token embedding 权重）
 - 优化器：AdamW + cosine decay + warmup
-- 正则：weight decay + dropout
-- 评估：PPL（困惑度）；生成：自回归 argmax 贪心（可扩展 top-k）
+- 正则：weight decay + dropout + 早停
+- 评估：PPL（困惑度）；生成：自回归（贪心 / temperature / top-k / top-p）
 
 ## 环境
-- WSL2 Ubuntu + conda cs336（Python 3.10）
+- WSL2 Ubuntu + conda `cs336`（Python 3.10）
 - PyTorch 2.5.1+cu121，GPU RTX 4050 (6GB)
 - 依赖见 requirements.txt
+
+## 一键复现
+
+```bash
+# 1. 建环境
+conda create -n cs336 python=3.10 -y
+conda activate cs336
+pip install -r requirements.txt
+
+# 2. 训练（复用 config.py 默认最佳配置）
+python train.py
+
+# 3. 评估验证集 PPL
+python eval.py
+
+# 4. 生成文本（加载 runs/exp9/best.pt）
+python generate.py
+```
+
+训练产物（checkpoint / log.json / loss 曲线）会自动写到 `runs/exp9/`。
+
+## 实验结果
+
+| 实验 | 改动 | best PPL |
+|---|---|---|
+| 1 | 基线（无 dropout） | 354（过拟合回升） |
+| 2 | + dropout=0.1 | 327 |
+| 3 | + 数据 ×10 | 241 |
+| 4 | + 模型加大 | 162 |
+| 5 | + 步数 ×2.5 | 91 |
+| 6 | + 数据 ×4（200万字符） | 81 |
+| 7 | Optuna 调参（大模型+高lr+强wd） | **39.27** |
+| 8 | Optuna 激进超参（过拟合） | 44.43 |
+| 9 | 清理 @-@ 语料 | 39.95 |
+
+完整调参轨迹、超参、生成质量诊断见 [EXPERIMENTS.md](EXPERIMENTS.md)。
 
 ## 项目结构
 ```
@@ -23,19 +66,20 @@ my_gpt/
 ├── tokenizer.py       # 手写 BPE 分词器
 ├── data.py            # 语料加载 + 编码 + get_batch
 ├── model.py           # Transformer decoder（RoPE + 共享头）
-├── train.py           # 训练循环（AdamW + cosine warmup + 验证）
-├── eval.py            # 验证集 PPL + 抽样生成
-├── generate.py        # 自回归采样生成
+├── train.py           # 训练循环（AdamW + cosine warmup + 验证 + 早停）
 ├── eval.py            # 验证集 PPL 评估
+├── generate.py        # 自回归采样生成（贪心 / top-k / top-p）
 ├── optuna_search.py   # Optuna 贝叶斯调参（TPE）
 ├── plot_curves.py     # 从 log.json 画 loss/PPL 折线图
 ├── utils.py           # seed / checkpoint / 日志
 ├── data/
-│   ├── raw/           # 原始语料
+│   ├── raw/           # 原始语料（WikiText-2）
 │   └── processed/     # train.bin / val.bin
-├── runs/<exp>/        # 实验 checkpoint + 日志
+├── runs/<exp>/        # 各实验 checkpoint + 日志 + 曲线
 ├── samples/           # 生成样本留存（证据）
-├── notebooks/         # 按阶段：01_tokenizer_demo / 02_forward_debug ...
+├── notebooks/         # 按阶段：01_tokenizer_demo / transformer_demo
+├── EXPERIMENTS.md     # 完整实验记录
+├── LICENSE
 ├── README.md
 └── requirements.txt
 ```
