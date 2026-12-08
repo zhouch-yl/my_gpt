@@ -26,6 +26,9 @@ my_gpt/
 ├── train.py           # 训练循环（AdamW + cosine warmup + 验证）
 ├── eval.py            # 验证集 PPL + 抽样生成
 ├── generate.py        # 自回归采样生成
+├── eval.py            # 验证集 PPL 评估
+├── optuna_search.py   # Optuna 贝叶斯调参（TPE）
+├── plot_curves.py     # 从 log.json 画 loss/PPL 折线图
 ├── utils.py           # seed / checkpoint / 日志
 ├── data/
 │   ├── raw/           # 原始语料

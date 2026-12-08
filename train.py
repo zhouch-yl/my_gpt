@@ -68,11 +68,8 @@ def plot_curves(train_hist, val_hist, out_path):
 
 
 def train():
-    mcfg = ModelConfig(vocab_size=1000, n_embd=256, n_head=8, n_layer=5, block_size=64, dropout=0.01)
-    tcfg = TrainConfig(batch_size=16, max_iters=5000, learning_rate=7.5e-4,
-                       weight_decay=0.2, warmup_iters=300, min_lr=7.5e-5,
-                       grad_clip=1.0, eval_interval=500, eval_iters=50,
-                       out_dir="runs/exp9")
+    mcfg = ModelConfig()
+    tcfg = TrainConfig()
 
     set_seed(tcfg.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
