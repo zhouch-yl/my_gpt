@@ -2,12 +2,24 @@
 
 从零手写一个迷你 GPT 语言模型，逐层实现，不调高层库。CS336 课程风格教学项目。
 
-> 仓库：https://github.com/zhouch-yl/my_gpt · 最佳模型 PPL **39.27** · MIT License
+> 仓库：https://github.com/zhouch-yl/my_gpt · 最佳模型 PPL **39.27**（**4.21M 参数**）· MIT License
 
 ## 项目亮点
 - 完整走通一条语言模型链路：**手写 BPE → 手写 Transformer → 训练 → 调参（手动 + Optuna 贝叶斯）→ 生成**
-- 验证集 PPL 从 354 一路降到 **39.27**（降低 88%）
+- 训练出一个 **420 万参数**的迷你 GPT，验证集 PPL 从 354 一路降到 **39.27**（降低 88%）
 - 生成质量从「死循环乱码」提升到「通顺英文句子」
+
+## 效果展示
+
+**训练曲线**（loss 与 PPL 随训练步数下降）：
+
+![训练曲线](runs/exp7/loss_ppl_curve.png)
+
+**生成样例**（模型 `runs/exp9/best.pt`，贪心采样，prompt = `The`）：
+
+> Theatre 's family in 2013 . Although the same time , the Sun 's name was a top five fourth film director School in September 1943 . In 1941 , Wheeler was invited to the Second Press ' Review of Books ...
+
+（更多 prompt × 贪心/top-p 对照见 [samples/exp9.txt](samples/exp9.txt)）
 
 ## 设计选型
 - 模型：标准 GPT Decoder（因果多头自注意力 + GELU MLP + Pre-LN + 残差）
@@ -77,7 +89,7 @@ my_gpt/
 │   └── processed/     # train.bin / val.bin
 ├── runs/<exp>/        # 各实验 checkpoint + 日志 + 曲线
 ├── samples/           # 生成样本留存（证据）
-├── notebooks/         # 按阶段：01_tokenizer_demo / transformer_demo
+├── notebooks/         # 探索记录：01_tokenizer_demo（BPE 教学 demo）
 ├── EXPERIMENTS.md     # 完整实验记录
 ├── LICENSE
 ├── README.md
@@ -91,7 +103,7 @@ my_gpt/
 - seed = 42（固定随机种子，保证可复现）
 - vocab_size = 1000（手写 BPE 词表）
 - 数据：wikitext-2 train 前 200 万字符（约 77 万 token），" @-@ " 清理为 "-"
-- 模型：n_embd=256, n_head=8, n_layer=5, block_size=64, dropout=0.01
+- 模型：n_embd=256, n_head=8, n_layer=5, block_size=64, dropout=0.01（约 4.21M 参数）
 - 训练：batch_size=16, max_iters=5000, lr=7.5e-4, min_lr=7.5e-5, warmup=300, cosine decay
 - 正则：AdamW weight_decay=0.2 + dropout=0.01 + 早停(patience=3) + 梯度裁剪1.0
 - 优化：bf16 混合精度 + torch.compile

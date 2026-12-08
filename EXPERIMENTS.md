@@ -107,9 +107,11 @@
 |---|---|---|---|
 | PPL | 354（过拟合回升） | 39.27 | 降低 ~88% |
 | 生成质量 | 死循环乱码 | 通顺英文句子 | 质变 |
-| 模型规模 | n_embd=64, n_layer=4 | n_embd=256, n_layer=5 | 容量 ×5+ |
+| 模型规模 | n_embd=64, n_layer=4（约 0.2M 参数） | n_embd=256, n_layer=5（**4.21M 参数**） | 容量 ×20+ |
 
+- 最终模型：**4.21M 参数**（embedding 256K + attention 1.32M + MLP 2.63M），PPL 39.27，能生成通顺英文句子
 - 完整走通：手写 BPE → 手写 Transformer（RoPE + 共享头）→ 训练（AdamW + cosine）→ 调参（手动 + Optuna）→ 生成（贪心 + top-p）
+- 过程图：runs/exp7/loss_ppl_curve.png（loss 与 PPL 曲线）；demo 样例：samples/exp9.txt
 - 关键认知：
   1. 数据是最有效的改进（实验 3、6 证明）
   2. 模型容量是 PPL 天花板的决定因素（实验 4、7）
