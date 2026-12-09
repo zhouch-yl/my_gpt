@@ -1,5 +1,8 @@
-# mini GPT 默认超参（当前最佳 = 实验7/9，PPL 39.27）
+# mini GPT 默认超参（当前最佳 = 实验7/9）
 # 修改这里即可调参，config.py 会自动读取本文件
+#
+# 注意：out_dir 指向 runs/exp9，但训练时若该目录已存在，会**自动新建带时间戳的目录**，
+# 不会覆盖已有实验的 best.pt / log.json（要覆盖加 --force）。
 
 model:
   n_layer: 5            # Transformer block 层数
@@ -7,22 +10,23 @@ model:
   n_embd: 256           # 词向量维度（head_dim = n_embd // n_head，须整除）
   block_size: 64        # 上下文窗口长度
   vocab_size: 1000      # 词表大小（手写 BPE 训练后回填）
-  dropout: 0.01         # 注意力 + 残差 dropout
-  use_rope: true        # RoPE 旋转位置编码
-  tie_weights: true     # lm_head 复用 token embedding 权重
+  dropout: 0.01         # 注意力 + 残差 dropout（训练期生效）
 
 train:
   batch_size: 16        # 每步样本数
   max_iters: 5000       # 总训练步数
-  gradient_accum_steps: 1
   learning_rate: 7.5e-4 # 峰值学习率
   weight_decay: 0.2     # AdamW 权重衰减
   betas: [0.9, 0.95]    # AdamW beta1/beta2
   warmup_iters: 300     # 热身步数
   min_lr: 7.5e-5        # cosine 退火到的最小学习率
   grad_clip: 1.0        # 梯度裁剪阈值
-  dropout: 0.01         # 训练期 dropout
   eval_interval: 500    # 每多少步验证一次
-  eval_iters: 50        # 验证采样 batch 数
-  out_dir: runs/exp9    # checkpoint 保存目录
+  eval_windows: 0       # 验证窗口数；0 = 完整验证集（约 7000 窗口 / 45 万 token）
+  out_dir: runs/exp9    # checkpoint 保存目录（已存在时自动加时间戳）
   seed: 42              # 随机种子
+
+  # 数据规模：复现早期实验时改这里（exp1/2 用 50000，exp3/4/5 用 500000）
+  train_chars: 2000000  # 训练取前多少字符（约 77 万 token）
+  val_chars: null       # null = 整个验证集（v2 口径；旧口径是 5000）
+  test_chars: null      # null = 整个测试集
