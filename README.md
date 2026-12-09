@@ -105,7 +105,7 @@ my_gpt/
 │   └── generation_samples.txt
 ├── data/                   # 语料（raw 原始 / processed 编码后）
 ├── runs/<exp>/             # 各实验 checkpoint + 日志
-├── tokenizer.json          # BPE 词表
+├── tokenizer/             # BPE 词表目录（vocab.json + merges.txt）
 ├── README.md               # 项目说明
 ├── EXPERIMENTS.md          # 实验总记录
 ├── pyproject.toml          # 项目配置
