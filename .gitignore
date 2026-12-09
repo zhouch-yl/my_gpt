@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 
 # 说明：data/ 与 runs/ 已按用户要求上传到仓库（语料 + 训练 checkpoint）
+
+# pip editable install 临时产物
+*.egg-info/
