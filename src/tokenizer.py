@@ -1,6 +1,7 @@
 """手写 Byte-Pair Encoding 分词器。"""
 
 import json
+import os
 
 
 class BPETokenizer:
@@ -75,19 +76,42 @@ class BPETokenizer:
 
     # ---------- 保存 / 加载 ----------
     def save(self, path):
-        data = {
-            "vocab": {str(k): list(v) for k, v in self.vocab.items()},
-            "merges": [[a, b, c] for (a, b), c in self.merges.items()],
-        }
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False)
+        """path 为目录时拆存为 vocab.json + merges.txt；以 .json 结尾时沿用旧单文件。"""
+        if os.path.isdir(path) or not path.endswith(".json"):
+            os.makedirs(path, exist_ok=True)
+            with open(os.path.join(path, "vocab.json"), "w", encoding="utf-8") as f:
+                json.dump({str(k): list(v) for k, v in self.vocab.items()}, f, ensure_ascii=False)
+            with open(os.path.join(path, "merges.txt"), "w", encoding="utf-8") as f:
+                for (a, b), c in self.merges.items():
+                    f.write("%d %d %d\n" % (a, b, c))
+        else:
+            data = {
+                "vocab": {str(k): list(v) for k, v in self.vocab.items()},
+                "merges": [[a, b, c] for (a, b), c in self.merges.items()],
+            }
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False)
 
     def load(self, path):
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        self.vocab = {int(k): bytes(v) for k, v in data["vocab"].items()}
-        self.merges = {}
-        for a, b, c in data["merges"]:
-            self.merges[(a, b)] = c
+        """path 可以是目录（vocab.json + merges.txt），或旧的单一 tokenizer.json。"""
+        if os.path.isdir(path) or not path.endswith(".json"):
+            with open(os.path.join(path, "vocab.json"), encoding="utf-8") as f:
+                vocab_raw = json.load(f)
+            self.vocab = {int(k): bytes(v) for k, v in vocab_raw.items()}
+            self.merges = {}
+            with open(os.path.join(path, "merges.txt"), encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    a, b, c = (int(x) for x in line.split())
+                    self.merges[(a, b)] = c
+        else:
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            self.vocab = {int(k): bytes(v) for k, v in data["vocab"].items()}
+            self.merges = {}
+            for a, b, c in data["merges"]:
+                self.merges[(a, b)] = c
         self.vocab_size = len(self.vocab)
         self._rank = {p: i for i, p in enumerate(self.merges.keys())}
