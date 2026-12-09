@@ -1,10 +1,20 @@
+# 运行环境：Python 3.10+，CUDA 11.8+（本项目在 RTX 4050 6GB 上训练）
+# CPU 也能跑通训练/评估/生成，只是慢（cfg 默认超参在 CPU 上约 1~3 it/s）
 torch==2.5.1
 numpy
+pyyaml
+
+# 评估/调参
+matplotlib      # 画 loss 曲线（可选，没装训练也能跑）
+optuna          # scripts/optuna_search.py 需要
 tqdm
-regex
+
+# 测试
+pytest
+
+# notebook（可选，不跑 notebooks/ 可以不装）
 jupyter
 ipykernel
-matplotlib
-pytest
-requests
-pyyaml
+
+# 说明：装 CUDA 版 torch 请按官方索引安装，例如
+#   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
