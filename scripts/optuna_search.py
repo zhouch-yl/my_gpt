@@ -37,9 +37,9 @@ REF_BS = 16          # 预算对齐的参考 batch size
 BASE_ITERS = 1500    # REF_BS 下的步数（= 1500 * 16 * 64 ≈ 154 万 token）
 
 
-def objective(trial, eval_windows=512):
+def objective(trial, eval_windows=512, device=None):
     mcfg, tcfg = load_config()
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
 
     # 1. 采样超参
     n_embd = trial.suggest_categorical("n_embd", [128, 192, 256, 320])
@@ -97,6 +97,7 @@ def main():
     ap.add_argument("--eval-windows", type=int, default=512,
                     help="每个 trial 的评估窗口数；0 = 完整验证集（很慢）")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--device", default=None, help="默认自动（有 CUDA 就用）；调试可用 cpu")
     ap.add_argument("--storage", default=None, help="可选：sqlite:///optuna.db，支持断点续跑")
     args = ap.parse_args()
 
@@ -108,7 +109,8 @@ def main():
         load_if_exists=bool(args.storage),
     )
     study.set_user_attr("eval_windows", args.eval_windows or None)
-    study.optimize(lambda t: objective(t, eval_windows=args.eval_windows or None),
+    study.optimize(lambda t: objective(t, eval_windows=args.eval_windows or None,
+                                       device=args.device),
                    n_trials=args.trials, show_progress_bar=True)
 
     print("\n===== 最优结果 =====")
