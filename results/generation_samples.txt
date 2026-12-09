@@ -1,10 +1,18 @@
 # 实验9 生成样本（证据留存）
 
-- 模型: runs/exp9/best.pt
+- 模型: runs/exp9/best.pt (step 4500)
 - 配置: n_embd=256, n_head=8, n_layer=5, block_size=64, dropout=0.01
-- 词表: tokenizer.json (vocab=1000)
-- 生成: CPU, seed=42, 每条约 100 token
-- 贪心: greedy=True；top-p: p=0.9, temperature=0.8
+- 词表: tokenizer/（vocab=1000, merges=744）
+- 生成: CPU, seed=42, 每条约 100 token；贪心 greedy=True，top-p p=0.9 / T=0.8
+- 复现（v2 起支持固定种子，top-p 也可复现）:
+    python -m src.generate --prompt "The" "Chicago" "He was born in" --max-new-tokens 100 --greedy
+    python -m src.generate --prompt "The" "Chicago" "He was born in" --max-new-tokens 100 --top-p 0.9 --temperature 0.8 --seed 42
+
+## 结论（客观描述，别当"通顺英文"宣传）
+- 局部通顺：单句语法基本成立，词形绝大多数是真词。
+- 主题漂移：三四句之后开始跳到无关实体（1943 / NBA / Wheeler 混着出现）。
+- 贪心仍会复读：`He was born in` 那条出现 "The album was released on the NBA Finals MVP award..." 的循环。
+- top-p 更连贯但会混入语料碎片（棋谱、列表符号），这是 4.2M 参数 + 77 万 token 的预算上限决定的。
 
 ## Prompt: 'The'
 
@@ -12,25 +20,23 @@
 
 Theatre 's family in 2013 . Although the same time , the Sun 's name was a top five fourth film director School in September 1943 . 
 
- In 1941 , Wheeler was invited to the Second Press ' Review of Books , who was invited to be a few years for a 
+ In 1941 , Wheeler was invited to the Second Press ' Review of Books , who was invited to be a few years for a
 
 ### top-p (p=0.9, T=0.8)
 
-Theatre in 1986 and 2009 in January 2007 . In the Austro-Hungarian Navy Mera Brandon in the Rangers and Keeper of Holocaust was released in 1943 by the International Hope Navy . Although in winning fourteen came on the University of Valley Kennedy Bush
+Thebaland , Salaad was enclosed as they have been a strength of languages . 
+
+ South of Africa 's action as they were close to love the students and are certain . He also received her name for men to back his wife and killed professionally after the drums part of Mama 's
 
 ## Prompt: 'Chicago'
 
 ### 贪心
 
-Chicago-based television series , which was also invited to the Second World War II and in New York in 1988 . Another commandment was a total of a few years after the Sun Leonard of World War I , a few years old on the Billboard Hot 100 . A collaboration was a total 
+Chicago-based television series , which was also invited to the Second World War II and in New York in 1988 . Another commandment was a total of a few years after the Sun Leonard of World War I , a few years old on the Billboard Hot 100 . A collaboration was a total
 
 ### top-p (p=0.9, T=0.8)
 
-Chicago-94 [ F 
-
- 14 
-
- 5 . Reines . Nxd3 Nxc2 Rd6 + 3 Nxd2 ! 25.b4 + 6.d4 . Qxf3 15.d3 Qe1 + 35 . Qxe4 ? 29 . Nxf2 + 26.Qxd2 dxe3 ! 22.Nx
+Chicagos said that it 's enough declaration to the world to produce Spanish and Ali K. Energy as English-language cave , The Valley Cup ( Scott , General Director ) Posium . His similar sulfur machinery . In 1934 , Markg
 
 ## Prompt: 'He was born in'
 
@@ -40,4 +46,4 @@ He was born into the NBA Finals . Jordan 's first season , Jordan was born on Ja
 
 ### top-p (p=0.9, T=0.8)
 
-He was born instructor during the World War II . Work were closed from its refugees of the lake . More freezing known as " The Ballot , Stuart Library on Belgian scholar . It also is the largest track , but it is born inferenced Kreeft urbants on Manchester 
+He was born initially planning to reach the entrance of the NBA Song . At the Space and NBC is an AML formed at the Mexican Highway and the current newspaper , and the Scottish School in Port of Academy . It was sent on 21 February 1946 and a Battle proper

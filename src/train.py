@@ -84,6 +84,7 @@ def build_parser():
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--eval-windows", type=int, default=None,
                     help="验证窗口数；0 = 完整验证集")
+    ap.add_argument("--eval-interval", type=int, default=None, help="每多少步验证一次")
     ap.add_argument("--device", default=None)
     ap.add_argument("--force", action="store_true", help="允许覆盖已存在的 out_dir")
     ap.add_argument("--eval-test", dest="eval_test", action="store_true", default=None,
@@ -103,6 +104,8 @@ def train(args=None):
         tcfg.seed = args.seed
     if args.eval_windows is not None:
         tcfg.eval_windows = args.eval_windows
+    if args.eval_interval is not None:
+        tcfg.eval_interval = args.eval_interval
 
     set_seed(tcfg.seed)
     device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
@@ -215,7 +218,7 @@ def train(args=None):
     with open(os.path.join(out_dir, "log.json"), "w") as f:
         json.dump(log, f, indent=1, ensure_ascii=False)
     plot_curves(train_hist, val_hist, os.path.join(out_dir, "loss_curve.png"))
-    print(f"已保存日志和曲线到 {out_dir}/（{seconds/60:.1f} min）")
+    print(f"已保存日志到 {out_dir}/（{seconds/60:.1f} min）")
 
 
 def _tokens(step, tcfg, mcfg):

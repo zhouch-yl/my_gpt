@@ -19,7 +19,11 @@ v2 改动（核心是「可比」和「可复现」）：
 import argparse
 import math
 
-import optuna
+try:
+    import optuna
+except ImportError:      # 依赖没装时给一句人话，而不是 ModuleNotFoundError 栈
+    raise SystemExit("缺少 optuna，请先 `pip install optuna`（requirements.txt 里已包含）")
+
 import torch
 
 from src.config import ModelConfig, load_config

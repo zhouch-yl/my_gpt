@@ -1,0 +1,43 @@
+{
+  "protocol": {
+    "note": "v2 口径：完整 split + 固定不重叠窗口 + 窗口级 bootstrap 95% CI；无随机性，重跑结果逐位一致",
+    "block_size": 64,
+    "val_tokens": 447296,
+    "val_windows": 6989,
+    "test_tokens": 504320,
+    "test_windows": 7880,
+    "bootstrap_resamples": 2000,
+    "device": "cpu",
+    "torch": "2.14.0+cpu",
+    "date": "2026-12-09",
+    "command": "python -m src.eval --ckpt <ckpt> --split <split> --json"
+  },
+  "baselines_val": {
+    "unigram_ppl": 443.4,
+    "bigram_ppl": 103.8,
+    "how": "trigram 计数来自 train.bin；unigram 加 1 平滑，bigram 加 0.5 平滑；同一 val split"
+  },
+  "baselines_test": {
+    "unigram_ppl": 443.0,
+    "bigram_ppl": 106.5
+  },
+  "experiments": [
+    {"exp": 2, "ckpt": "runs/exp/best.pt",  "step": 1500, "v1_val_ppl": 327.0,  "val": {"ppl": 290.83, "ci95": [289.17, 292.49]}},
+    {"exp": 3, "ckpt": "runs/exp3/best.pt", "step": 1500, "v1_val_ppl": 241.0,  "val": {"ppl": 241.21, "ci95": [240.17, 242.26]}},
+    {"exp": 4, "ckpt": "runs/exp4/best.pt", "step": 1500, "v1_val_ppl": 162.0,  "val": {"ppl": 156.05, "ci95": [155.19, 156.91]}},
+    {"exp": 5, "ckpt": "runs/exp5/best.pt", "step": 4500, "v1_val_ppl": 91.0,   "val": {"ppl": 81.84,  "ci95": [81.08, 82.60]}},
+    {"exp": 6, "ckpt": "runs/exp6/best.pt", "step": 4500, "v1_val_ppl": 81.0,   "val": {"ppl": 74.72,  "ci95": [74.10, 75.36]}},
+    {"exp": 7, "ckpt": "runs/exp7/best.pt", "step": 4500, "v1_val_ppl": 39.27,  "val": {"ppl": 38.15,  "ci95": [37.71, 38.60]}, "test": {"ppl": 39.95, "ci95": [39.50, 40.39]}},
+    {"exp": 8, "ckpt": "runs/exp8/best.pt", "step": 2500, "v1_val_ppl": 44.43,  "val": {"ppl": 42.15,  "ci95": [41.65, 42.68]}, "test": {"ppl": 44.50, "ci95": [43.98, 45.02]}},
+    {"exp": 9, "ckpt": "runs/exp9/best.pt", "step": 4500, "v1_val_ppl": 39.95,  "val": {"ppl": 35.47,  "ci95": [35.08, 35.86]}, "test": {"ppl": 37.23, "ci95": [36.84, 37.63]}}
+  ],
+  "v1_protocol_evidence": {
+    "note": "同一个 exp9/best.pt 在旧口径（val 前 5000 字符 = 1899 token，随机采样 100×16 窗口）下换 np.random 种子重算",
+    "seed_ppls": [42.26, 41.67, 42.14, 39.24, 40.67, 41.73],
+    "sd": 1.05,
+    "spread": 3.02
+  },
+  "exp1": {
+    "note": "exp1 的 checkpoint 被 exp2 覆盖，仓库里没有 artifact，354 属于历史记录、无法复核；作为对照，unigram 基线是 443"
+  }
+}
