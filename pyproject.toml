@@ -1,6 +1,6 @@
 [project]
 name = "mini-gpt-cs336"
-version = "0.1.0"
+version = "0.2.0"
 description = "从零手写的迷你 GPT：BPE 分词 + Transformer + 训练 + 调参 + 生成"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,14 +13,22 @@ dependencies = [
     "numpy",
     "pyyaml",
     "matplotlib",
+    "optuna",
     "tqdm",
 ]
 
 [project.optional-dependencies]
-dev = ["jupyter", "ipykernel", "pytest", "optuna"]
+dev = ["jupyter", "ipykernel", "pytest"]
+
+# 注意：v2 之后 val/test 默认使用完整语料（约 45 万 token），
+# 与 v1（val 只用 1899 token）的 PPL 不可直接比较，口径见 README「评测口径」。
 
 [tool.setuptools]
 py-modules = []
 
 [tool.setuptools.packages.find]
 include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
