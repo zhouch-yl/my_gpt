@@ -1,6 +1,6 @@
 [project]
 name = "mini-gpt-cs336"
-version = "0.2.0"
+version = "0.2.1"
 description = "从零手写的迷你 GPT：BPE 分词 + Transformer + 训练 + 调参 + 生成"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -8,17 +8,27 @@ license = { text = "MIT" }
 authors = [
     { name = "zhouch-yl" }
 ]
+keywords = ["gpt", "transformer", "bpe", "pytorch", "language-model"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "torch==2.5.1",
-    "numpy",
-    "pyyaml",
-    "matplotlib",
-    "optuna",
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+    "matplotlib>=3.7",
+    "optuna>=3.0",
     "tqdm",
 ]
 
+[project.urls]
+Repository = "https://github.com/zhouch-yl/my_gpt"
+Issues = "https://github.com/zhouch-yl/my_gpt/issues"
+
 [project.optional-dependencies]
-dev = ["jupyter", "ipykernel", "pytest"]
+dev = ["jupyter", "ipykernel", "pytest>=8.0"]
 
 # 注意：v2 之后 val/test 默认使用完整语料（约 45 万 token），
 # 与 v1（val 只用 1899 token）的 PPL 不可直接比较，口径见 README「评测口径」。
