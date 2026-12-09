@@ -1,0 +1,7 @@
+{
+  "algorithm": "BPE",
+  "vocab_size": 1000,
+  "num_merges": 744,
+  "vocab_file": "vocab.json",
+  "merges_file": "merges.txt"
+}
