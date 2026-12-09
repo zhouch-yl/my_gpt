@@ -1,0 +1,26 @@
+[project]
+name = "mini-gpt-cs336"
+version = "0.1.0"
+description = "从零手写的迷你 GPT：BPE 分词 + Transformer + 训练 + 调参 + 生成"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "zhouch-yl" }
+]
+dependencies = [
+    "torch==2.5.1",
+    "numpy",
+    "pyyaml",
+    "matplotlib",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+dev = ["jupyter", "ipykernel", "pytest", "optuna"]
+
+[tool.setuptools]
+py-modules = []
+
+[tool.setuptools.packages.find]
+include = ["src*"]
