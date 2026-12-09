@@ -1,9 +1,22 @@
-"""自回归采样生成文本。支持贪心 / temperature / top-k / top-p。"""
+"""自回归采样生成文本。支持贪心 / temperature / top-k / top-p。
+
+v2 改动：
+- 默认加载 runs/exp9/best.pt（旧版加载 ckpt.pt，那个是训练结束时的权重，没经过验证挑选）。
+- 支持命令行参数与 --seed：top-p 采样是可复现的（旧版 samples 写着 seed=42 但代码里没设种子）。
+- 支持一次跑多个 prompt，可选把结果写进文件（留证据）。
+
+用法：
+    python -m src.generate --prompt "The" --greedy
+    python -m src.generate --prompt "The" "Chicago" --top-p 0.9 --temperature 0.8 --seed 42
+    python -m src.generate --ckpt runs/exp9/best.pt --max-new-tokens 120 --out results/samples.txt
+"""
+
+import argparse
 
 import torch
-import src.compat  # 兼容旧 checkpoint 模块路径
-from src.model import GPT
+
 from src.tokenizer import BPETokenizer
+from src.utils import load_trained, set_seed
 
 
 @torch.no_grad()
@@ -39,20 +52,43 @@ def generate(model, tokenizer, prompt, max_new_tokens, temperature=1.0, top_k=No
     return tokenizer.decode(ids)
 
 
-if __name__ == "__main__":
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+def main():
+    ap = argparse.ArgumentParser(description="用训练好的 checkpoint 生成文本")
+    ap.add_argument("--ckpt", default="runs/exp9/best.pt")
+    ap.add_argument("--tokenizer", default="tokenizer", help="tokenizer 目录，或旧的 tokenizer.json")
+    ap.add_argument("--prompt", nargs="+", default=["The"])
+    ap.add_argument("--max-new-tokens", type=int, default=100)
+    ap.add_argument("--greedy", action="store_true", help="贪心解码（默认）")
+    ap.add_argument("--top-p", type=float, default=None)
+    ap.add_argument("--top-k", type=int, default=None)
+    ap.add_argument("--temperature", type=float, default=1.0)
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--device", default=None)
+    ap.add_argument("--out", default=None, help="把结果追加写入文件（留证据）")
+    args = ap.parse_args()
+
+    device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
+    model, cfg, step = load_trained(args.ckpt, device)
     tk = BPETokenizer()
-    tk.load("tokenizer.json")
+    tk.load(args.tokenizer)
 
-    ckpt = torch.load("runs/exp9/ckpt.pt", map_location=device, weights_only=False)
-    model = GPT(ckpt["cfg"]).to(device)
-    state = {k.replace("_orig_mod.", ""): v for k, v in ckpt["model"].items()}
-    model.load_state_dict(state)
-    model.eval()
+    greedy = args.greedy or (args.top_p is None and args.top_k is None)
+    lines = [f"# ckpt={args.ckpt} step={step} cfg={cfg}",
+             f"# greedy={greedy} top_p={args.top_p} top_k={args.top_k} "
+             f"temperature={args.temperature} seed={args.seed}"]
+    for prompt in args.prompt:
+        set_seed(args.seed)          # 采样前固定种子，top-p 也能复现
+        text = generate(model, tk, prompt, args.max_new_tokens, temperature=args.temperature,
+                        top_k=args.top_k, top_p=args.top_p, greedy=greedy)
+        block = f"\n## Prompt: {prompt!r}\n\n{text}\n"
+        print(block)
+        lines.append(block)
 
-    prompt = "The "
-    print("贪心生成:")
-    print(generate(model, tk, prompt, max_new_tokens=80, greedy=True))
-    print()
-    print("top-p 采样 (p=0.9, temperature=0.8):")
-    print(generate(model, tk, prompt, max_new_tokens=80, temperature=0.8, top_p=0.9, greedy=False))
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
+        print(f"[saved] {args.out}")
+
+
+if __name__ == "__main__":
+    main()
