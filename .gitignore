@@ -1,9 +1,17 @@
-# Python 缓存 / 临时文件（仍忽略，这些是垃圾不是产物）
+# Python 缓存 / 临时文件
 __pycache__/
 .ipynb_checkpoints/
+.pytest_cache/
 *.pyc
-
-# 说明：data/ 与 runs/ 已按用户要求上传到仓库（语料 + 训练 checkpoint）
-
-# pip editable install 临时产物
 *.egg-info/
+
+# 训练产物：只保留 exp9 的最小证据（best.pt + 日志 + 曲线）
+runs/*
+!runs/exp9/
+runs/exp9/*
+!runs/exp9/best.pt
+!runs/exp9/log.json
+!runs/exp9/loss_curve.png
+
+# 语料：raw 不进仓库，用 scripts/fetch_wikitext2.sh 下载
+data/raw/
