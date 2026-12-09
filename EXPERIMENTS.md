@@ -79,7 +79,7 @@
 - 清理 @-@ 后生成无怪符号；且贪心生成不再死循环重复（之前 We We We 卡死，现在输出通顺句子）
 - 原因：@-@ 是高频 token，贪心易卡在其死循环；清理后高频 token 分布更健康
 - 结论：清理 @-@ 的价值在生成质量（去怪符号 + 贪心不重复），而非 PPL
-- 样本证据：samples/exp9.txt（3 个 prompt × 贪心/top-p，seed=42，可核对）
+- 样本证据：results/generation_samples.txt（3 个 prompt × 贪心/top-p，seed=42，可核对）
 
 ## 生成 / 解码（阶段4收尾）
 - PPL 91 的模型能生成「半通顺英文」（从最初的乱码进步明显）
@@ -111,7 +111,7 @@
 
 - 最终模型：**4.21M 参数**（embedding 256K + attention 1.32M + MLP 2.63M），PPL 39.27，能生成通顺英文句子
 - 完整走通：手写 BPE → 手写 Transformer（RoPE + 共享头）→ 训练（AdamW + cosine）→ 调参（手动 + Optuna）→ 生成（贪心 + top-p）
-- 过程图：runs/exp7/loss_ppl_curve.png（loss 与 PPL 曲线）；demo 样例：samples/exp9.txt
+- 过程图：runs/exp7/loss_ppl_curve.png（loss 与 PPL 曲线）；demo 样例：results/generation_samples.txt
 - 关键认知：
   1. 数据是最有效的改进（实验 3、6 证明）
   2. 模型容量是 PPL 天花板的决定因素（实验 4、7）
